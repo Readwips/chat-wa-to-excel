@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+# .env  # Di-comment agar file .env bisa terlihat (HATI-HATI: jangan commit ke Git!)
+
+# WhatsApp session data
+sessions/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/*
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# Service account JSON (jangan commit!)
+*.json
+!package.json
+!package-lock.json
+!credentials.json
+
