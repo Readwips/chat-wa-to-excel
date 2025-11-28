@@ -1,0 +1,51 @@
+═══════════════════════════════════════════════════════════════
+  CARA MEMBUAT FILE .env dan credentials.json
+═══════════════════════════════════════════════════════════════
+
+📝 FILE .env
+───────────────────────────────────────────────────────────────
+
+File .env sudah dibuat otomatis di folder proyek.
+
+Jika perlu edit, buka file: C:\CDIG\3.1\.env
+
+Isi file .env:
+───────────────────────────────────────────────────────────────
+GOOGLE_SHEETS_ID=1DfASlEzMlpCirmkPSMJFC76-NOaLzGivuM9upEBxXEQ
+GOOGLE_SHEETS_RANGE=A1:D1
+GOOGLE_CREDENTIALS_PATH=./credentials.json
+───────────────────────────────────────────────────────────────
+
+📁 FILE credentials.json
+───────────────────────────────────────────────────────────────
+
+1. Download file JSON dari Google Cloud Console
+   (Service Account > Keys > Create new key > JSON)
+
+2. Copy file JSON ke folder: C:\CDIG\3.1\
+
+3. RENAME file menjadi: credentials.json
+
+   Contoh:
+   ❌ my-project-12345-abcde.json
+   ✅ credentials.json
+
+4. Pastikan file berada di:
+   C:\CDIG\3.1\credentials.json
+
+⚠️  CATATAN PENTING:
+───────────────────────────────────────────────────────────────
+
+File .env dan credentials.json TIDAK akan muncul di:
+- File Explorer (karena di-ignore oleh .gitignore)
+- VS Code file list (karena di-filter)
+
+Tapi file-file tersebut ADA dan BISA DIAKSES!
+
+Cara akses:
+- Buka langsung dengan: File > Open File > pilih .env
+- Atau gunakan terminal: notepad .env
+- Atau gunakan: code .env
+
+═══════════════════════════════════════════════════════════════
+
