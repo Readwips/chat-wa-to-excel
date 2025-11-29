@@ -39,7 +39,39 @@ async function getAuth() {
 }
 
 /**
- * Menambahkan data ke Google Sheets
+ * Mencari baris kosong berikutnya untuk menempatkan tabel baru
+ */
+async function findNextEmptyRow(sheets, spreadsheetId) {
+    try {
+        // Cek semua data di sheet (ambil lebih banyak baris untuk memastikan)
+        const response = await sheets.spreadsheets.values.get({
+            spreadsheetId,
+            range: 'Sheet1!A1:C1000', // Cek 1000 baris pertama
+        });
+
+        const values = response.data.values || [];
+        
+        if (values.length === 0) {
+            return 1; // Sheet kosong, mulai dari baris 1
+        }
+
+        // Cari baris terakhir yang berisi data
+        let lastRow = values.length;
+        
+        // Setiap tabel butuh sekitar 10-15 baris (header + items + total + spacing)
+        // Cari baris kosong setelah tabel terakhir dengan spacing 2 baris
+        const startRow = lastRow + 2;
+        
+        return startRow;
+    } catch (error) {
+        // Jika error (misalnya sheet kosong), mulai dari baris 1
+        console.log('ℹ️  Sheet kosong atau error, mulai dari baris 1');
+        return 1;
+    }
+}
+
+/**
+ * Menambahkan data ke Google Sheets dalam format tabel terpisah per pesanan
  * @param {Object} data - Data yang akan ditambahkan
  * @param {string} data.timestamp - Waktu pesan
  * @param {string} data.sender - Nama pengirim
@@ -53,60 +85,88 @@ async function addToSheet(data) {
         const sheets = google.sheets({ version: 'v4', auth });
 
         const spreadsheetId = process.env.GOOGLE_SHEETS_ID;
-        const range = process.env.GOOGLE_SHEETS_RANGE || 'Sheet1!A1';
 
-        // Format data untuk setiap item
-        const rows = data.items.map(item => [
-            data.timestamp,
-            data.sender,
-            data.phoneNumber,
-            data.message,
-            item.name,
-            item.quantity
-        ]);
+        // Cari baris kosong berikutnya
+        const startRow = await findNextEmptyRow(sheets, spreadsheetId);
+        
+        // Hitung total jumlah item
+        const totalQuantity = data.items.reduce((sum, item) => sum + item.quantity, 0);
 
-        // Tambahkan header jika sheet kosong (opsional)
-        // Anda bisa skip ini jika header sudah ada di sheet
-        const headerRow = [
-            ['Waktu', 'Pengirim', 'Nomor HP', 'Pesan Asli', 'Item', 'Jumlah']
+        // Format tabel sesuai gambar:
+        // Baris 1: Waktu | [nilai waktu]
+        // Baris 2: Pengirim | [nama pengirim]
+        // Baris 3: No HP | [nomor HP]
+        // Baris 4: PESANAN (header, merge 3 kolom)
+        // Baris 5-9: Item items (kolom 1: jumlah, kolom 2: nama item, kolom 3: kosong)
+        // Baris terakhir: Total | [total] | [kosong]
+
+        const tableRows = [
+            // Header informasi (3 baris)
+            ['Waktu', data.timestamp, ''],
+            ['Pengirim', data.sender, ''],
+            ['No HP', data.phoneNumber, ''],
+            // Header PESANAN (akan di-merge nanti)
+            ['PESANAN', '', ''],
         ];
 
-        // Cek apakah sheet sudah ada data
-        let existingData;
-        try {
-            const response = await sheets.spreadsheets.values.get({
-                spreadsheetId,
-                range: 'Sheet1!A1:F1',
-            });
-            existingData = response.data.values;
-        } catch (error) {
-            // Jika sheet kosong atau error, anggap belum ada header
-            existingData = null;
+        // Tambahkan item items (minimal 5 baris sesuai template)
+        data.items.forEach(item => {
+            tableRows.push([item.quantity.toString(), item.name, '']); // Kolom 3 kosong untuk harga (opsional)
+        });
+
+        // Jika item kurang dari 5, tambahkan baris kosong sampai 5 baris
+        const itemRowsCount = data.items.length;
+        const minItemRows = 5;
+        if (itemRowsCount < minItemRows) {
+            for (let i = itemRowsCount; i < minItemRows; i++) {
+                tableRows.push(['', '', '']);
+            }
         }
 
-        // Tambahkan header jika belum ada
-        if (!existingData || existingData.length === 0) {
-            await sheets.spreadsheets.values.append({
-                spreadsheetId,
-                range: 'Sheet1!A1',
-                valueInputOption: 'USER_ENTERED',
-                resource: {
-                    values: headerRow,
-                },
-            });
-        }
+        // Tambahkan baris Total
+        tableRows.push(['Total', totalQuantity.toString(), '']);
 
-        // Tambahkan data
-        await sheets.spreadsheets.values.append({
+        // Tentukan range untuk menulis data
+        const endRow = startRow + tableRows.length - 1;
+        const range = `Sheet1!A${startRow}:C${endRow}`;
+
+        // Tulis data ke sheet
+        await sheets.spreadsheets.values.update({
             spreadsheetId,
-            range: 'Sheet1!A:F',
+            range: range,
             valueInputOption: 'USER_ENTERED',
             resource: {
-                values: rows,
+                values: tableRows,
             },
         });
 
-        console.log(`✅ Berhasil menambahkan ${rows.length} baris ke Google Sheets`);
+        // Format header PESANAN (merge cells)
+        try {
+            await sheets.spreadsheets.batchUpdate({
+                spreadsheetId,
+                resource: {
+                    requests: [
+                        {
+                            mergeCells: {
+                                range: {
+                                    sheetId: 0, // Sheet1
+                                    startRowIndex: startRow + 3, // Baris ke-4 (0-indexed)
+                                    endRowIndex: startRow + 4,
+                                    startColumnIndex: 0,
+                                    endColumnIndex: 3, // Merge 3 kolom
+                                },
+                                mergeType: 'MERGE_ALL',
+                            },
+                        },
+                    ],
+                },
+            });
+        } catch (mergeError) {
+            console.warn('⚠️ Gagal merge cell PESANAN (tidak masalah):', mergeError.message);
+        }
+
+        console.log(`✅ Berhasil menambahkan tabel pesanan ke baris ${startRow}-${endRow}`);
+        console.log(`   Total item: ${data.items.length}, Total jumlah: ${totalQuantity}`);
     } catch (error) {
         console.error('❌ Error menambahkan data ke Google Sheets:', error.message);
         throw error;

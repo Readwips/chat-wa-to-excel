@@ -133,15 +133,31 @@ Aplikasi dapat mengenali pesanan **hanya dengan melihat angka** dalam pesan. Tid
 
 ## Struktur Data di Google Sheets
 
-Data akan disimpan dengan kolom berikut:
-- **Waktu**: Timestamp pesan
-- **Pengirim**: Nama kontak WhatsApp
-- **Nomor HP**: Nomor telepon pengirim
-- **Pesan Asli**: Isi pesan lengkap
-- **Item**: Nama item yang dipesan
-- **Jumlah**: Jumlah item
+Setiap pesanan akan membuat **tabel terpisah** dengan format berikut:
 
-Setiap item akan ditulis dalam baris terpisah.
+### Format Tabel per Pesanan:
+
+```
+┌───────────┬──────────────────┬──────┐
+│ Waktu     │ [timestamp]      │      │
+│ Pengirim  │ [nama pengirim]  │      │
+│ No HP     │ [nomor HP]       │      │
+├───────────┴──────────────────┴──────┤
+│ PESANAN (header merged)              │
+├───────────┬──────────────────┬──────┤
+│ [jumlah]  │ [nama item]      │      │
+│ [jumlah]  │ [nama item]      │      │
+│ ...       │ ...              │      │
+│ (min 5    │ baris)           │      │
+├───────────┴──────────────────┴──────┤
+│ Total     │ [total jumlah]   │      │
+└───────────┴──────────────────┴──────┘
+```
+
+**Catatan:**
+- Setiap pesanan membuat tabel baru dengan spacing 2 baris
+- Minimal 5 baris untuk item (jika kurang, baris kosong ditambahkan)
+- Total dihitung otomatis dari jumlah semua item
 
 ## Troubleshooting
 
