@@ -5,23 +5,42 @@ const QRCode = require('qrcode');
 const { parseMessage } = require('./parser');
 const { addToSheet } = require('./googleSheets');
 
+// Deteksi environment: cloud (Linux) atau local (Windows)
+const isCloud = process.env.RAILWAY_ENVIRONMENT || process.env.RENDER || process.env.NODE_ENV === 'production' || process.platform !== 'win32';
+
 const DEFAULT_CHROME_PATH = process.platform === 'win32'
     ? 'C:\\\\Program Files\\\\Google\\\\Chrome\\\\Application\\\\chrome.exe'
     : undefined;
 const chromeExecutable = process.env.CHROME_PATH || DEFAULT_CHROME_PATH;
 
+// Konfigurasi Puppeteer untuk cloud (headless) atau local (non-headless)
 const puppeteerConfig = {
-    headless: false,
+    headless: isCloud ? 'new' : false, // 'new' untuk headless mode terbaru
     args: [
         '--no-sandbox',
         '--disable-setuid-sandbox',
         '--disable-dev-shm-usage',
-        '--disable-gpu'
+        '--disable-gpu',
+        '--disable-software-rasterizer',
+        '--disable-extensions',
+        '--disable-background-timer-throttling',
+        '--disable-backgrounding-occluded-windows',
+        '--disable-renderer-backgrounding',
+        '--disable-features=TranslateUI',
+        '--disable-ipc-flooding-protection',
+        '--single-process' // Penting untuk cloud environment
     ]
 };
 
-if (chromeExecutable) {
+// Hanya set executablePath jika di Windows dan Chrome tersedia
+if (!isCloud && chromeExecutable) {
     puppeteerConfig.executablePath = chromeExecutable;
+}
+
+// Di cloud, gunakan Chromium dari puppeteer
+if (isCloud) {
+    console.log('🌐 Running in cloud environment - using headless mode');
+    // Puppeteer akan otomatis menggunakan Chromium yang terinstall
 }
 
 const client = new Client({
