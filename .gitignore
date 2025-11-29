@@ -6,6 +6,8 @@ node_modules/
 
 # WhatsApp session data
 sessions/
+# QR Code HTML file (temporary)
+whatsapp-qr.html
 
 # Logs
 *.log
