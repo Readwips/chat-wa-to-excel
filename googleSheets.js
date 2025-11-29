@@ -92,26 +92,28 @@ async function addToSheet(data) {
         // Hitung total jumlah item
         const totalQuantity = data.items.reduce((sum, item) => sum + item.quantity, 0);
 
-        // Format tabel sesuai gambar:
+        // Format tabel sesuai contoh:
         // Baris 1: Waktu | [nilai waktu]
         // Baris 2: Pengirim | [nama pengirim]
         // Baris 3: No HP | [nomor HP]
         // Baris 4: PESANAN (header, merge 3 kolom)
-        // Baris 5-9: Item items (kolom 1: jumlah, kolom 2: nama item, kolom 3: kosong)
-        // Baris terakhir: Total | [total] | [kosong]
+        // Baris 5-9: *[jumlah] [nama item] (format dengan asterisk)
+        // Baris terakhir: Total | [total]
 
         const tableRows = [
             // Header informasi (3 baris)
-            ['Waktu', data.timestamp, ''],
-            ['Pengirim', data.sender, ''],
-            ['No HP', data.phoneNumber, ''],
+            ['Waktu', data.timestamp],
+            ['Pengirim', data.sender],
+            ['No HP', data.phoneNumber],
             // Header PESANAN (akan di-merge nanti)
-            ['PESANAN', '', ''],
+            ['PESANAN', ''],
         ];
 
-        // Tambahkan item items (minimal 5 baris sesuai template)
+        // Tambahkan item items dengan format "*[jumlah] [nama item]"
+        // Minimal 5 baris sesuai template
         data.items.forEach(item => {
-            tableRows.push([item.quantity.toString(), item.name, '']); // Kolom 3 kosong untuk harga (opsional)
+            const itemText = `*${item.quantity} ${item.name}`;
+            tableRows.push([itemText, '']);
         });
 
         // Jika item kurang dari 5, tambahkan baris kosong sampai 5 baris
@@ -119,16 +121,16 @@ async function addToSheet(data) {
         const minItemRows = 5;
         if (itemRowsCount < minItemRows) {
             for (let i = itemRowsCount; i < minItemRows; i++) {
-                tableRows.push(['', '', '']);
+                tableRows.push(['', '']);
             }
         }
 
         // Tambahkan baris Total
-        tableRows.push(['Total', totalQuantity.toString(), '']);
+        tableRows.push(['Total', totalQuantity.toString()]);
 
-        // Tentukan range untuk menulis data
+        // Tentukan range untuk menulis data (2 kolom: A dan B)
         const endRow = startRow + tableRows.length - 1;
-        const range = `Sheet1!A${startRow}:C${endRow}`;
+        const range = `Sheet1!A${startRow}:B${endRow}`;
 
         // Tulis data ke sheet
         await sheets.spreadsheets.values.update({
@@ -140,7 +142,7 @@ async function addToSheet(data) {
             },
         });
 
-        // Format header PESANAN (merge cells)
+        // Format header PESANAN (merge cells untuk 2 kolom)
         try {
             await sheets.spreadsheets.batchUpdate({
                 spreadsheetId,
@@ -150,10 +152,10 @@ async function addToSheet(data) {
                             mergeCells: {
                                 range: {
                                     sheetId: 0, // Sheet1
-                                    startRowIndex: startRow + 3, // Baris ke-4 (0-indexed)
+                                    startRowIndex: startRow + 3, // Baris ke-4 (0-indexed, header PESANAN)
                                     endRowIndex: startRow + 4,
                                     startColumnIndex: 0,
-                                    endColumnIndex: 3, // Merge 3 kolom
+                                    endColumnIndex: 2, // Merge 2 kolom (A dan B)
                                 },
                                 mergeType: 'MERGE_ALL',
                             },

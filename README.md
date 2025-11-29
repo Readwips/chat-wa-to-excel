@@ -138,26 +138,30 @@ Setiap pesanan akan membuat **tabel terpisah** dengan format berikut:
 ### Format Tabel per Pesanan:
 
 ```
-┌───────────┬──────────────────┬──────┐
-│ Waktu     │ [timestamp]      │      │
-│ Pengirim  │ [nama pengirim]  │      │
-│ No HP     │ [nomor HP]       │      │
-├───────────┴──────────────────┴──────┤
-│ PESANAN (header merged)              │
-├───────────┬──────────────────┬──────┤
-│ [jumlah]  │ [nama item]      │      │
-│ [jumlah]  │ [nama item]      │      │
-│ ...       │ ...              │      │
-│ (min 5    │ baris)           │      │
-├───────────┴──────────────────┴──────┤
-│ Total     │ [total jumlah]   │      │
-└───────────┴──────────────────┴──────┘
+Waktu      | 29/11/2025, 09.54.41
+Pengirim   | Setyo Agung
+No HP      | 6283848222144
+─────────────────────────────────
+PESANAN (header merged)
+─────────────────────────────────
+*10 tomat
+*20 rica
+(baris kosong)
+(baris kosong)
+(baris kosong)
+─────────────────────────────────
+Total      | 30
 ```
+
+**Format Item:**
+- Setiap item ditulis dengan format: `*[jumlah] [nama item]`
+- Contoh: `*10 tomat`, `*20 rica`, `*5 bawang merah`
 
 **Catatan:**
 - Setiap pesanan membuat tabel baru dengan spacing 2 baris
 - Minimal 5 baris untuk item (jika kurang, baris kosong ditambahkan)
 - Total dihitung otomatis dari jumlah semua item
+- Format menggunakan 2 kolom (A dan B)
 
 ## Troubleshooting
 
