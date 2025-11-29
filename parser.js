@@ -1,65 +1,90 @@
 /**
  * Parser untuk mengekstrak item dan jumlah dari pesan WhatsApp
- * Format yang didukung:
- * - "mau pesan bawang merah 8 bawang putih 2"
- * - "pesan: bawang merah 5, bawang putih 3"
- * - "order: 10 bawang merah, 2 bawang putih"
+ * Format yang didukung (hanya perlu ada angka):
+ * - "bawang merah 8 bawang putih 2"
+ * - "8 bawang merah, 2 bawang putih"
+ * - "bawang merah 5 dan bawang putih 3"
+ * - "saya butuh 10 kg beras"
+ * - "tolong kirim 2 botol minyak"
  */
 
 function parseMessage(message) {
     const lowerMessage = message.toLowerCase().trim();
     
-    // Daftar kata kunci yang mengindikasikan pesanan
-    const orderKeywords = ['pesan', 'order', 'beli', 'mau', 'ingin', 'butuh'];
+    // Cek apakah pesan mengandung angka
+    const hasNumber = /\d+/.test(lowerMessage);
     
-    // Cek apakah pesan mengandung kata kunci pesanan
-    const hasOrderKeyword = orderKeywords.some(keyword => 
-        lowerMessage.includes(keyword)
-    );
-
-    if (!hasOrderKeyword) {
-        return null;
+    if (!hasNumber) {
+        return null; // Tidak ada angka, bukan pesanan
     }
 
     const items = [];
     
-    // Pola regex untuk mengekstrak: [jumlah] [nama item]
+    // Pola 1: [jumlah] [nama item]
     // Contoh: "8 bawang merah", "2 bawang putih"
-    const pattern = /(\d+)\s+([a-z\s]+?)(?=\s+\d+|$|,|dan|&)/gi;
+    const pattern1 = /(\d+)\s+([a-z\s]+?)(?=\s+\d+|$|,|dan|&|kg|liter|pcs|buah|pack|bungkus|botol|kaleng)/gi;
     
     let match;
-    while ((match = pattern.exec(lowerMessage)) !== null) {
+    while ((match = pattern1.exec(lowerMessage)) !== null) {
         const quantity = parseInt(match[1], 10);
-        const itemName = match[2].trim();
+        let itemName = match[2].trim();
         
-        // Bersihkan item name dari kata penghubung
-        const cleanedItemName = itemName
-            .replace(/\b(dan|&|,)\b/g, '')
+        // Bersihkan item name dari kata penghubung dan kata umum
+        itemName = itemName
+            .replace(/\b(dan|&|,|tolong|saya|butuh|mau|ingin|pesan|order|beli|kirim|minta|mohon)\b/g, '')
+            .replace(/\s+/g, ' ')
             .trim();
         
-        if (cleanedItemName && quantity > 0) {
+        // Skip jika item name terlalu pendek atau hanya angka
+        if (itemName && itemName.length >= 2 && !/^\d+$/.test(itemName) && quantity > 0) {
             items.push({
-                name: cleanedItemName,
+                name: itemName,
                 quantity: quantity
             });
         }
     }
 
-    // Alternatif: jika tidak ada pola angka di depan, coba cari format lain
+    // Pola 2: [nama item] [jumlah]
+    // Contoh: "bawang merah 8", "bawang putih 2"
     if (items.length === 0) {
-        // Format: "bawang merah 8, bawang putih 2"
-        const altPattern = /([a-z\s]+?)\s+(\d+)/gi;
-        while ((match = altPattern.exec(lowerMessage)) !== null) {
-            const itemName = match[1].trim();
+        const pattern2 = /([a-z\s]+?)\s+(\d+)(?=\s|$|,|dan|&|kg|liter|pcs|buah|pack|bungkus|botol|kaleng)/gi;
+        while ((match = pattern2.exec(lowerMessage)) !== null) {
+            let itemName = match[1].trim();
             const quantity = parseInt(match[2], 10);
             
-            const cleanedItemName = itemName
-                .replace(/\b(dan|&|,|pesan|order|beli|mau|ingin|butuh)\b/g, '')
+            // Bersihkan item name
+            itemName = itemName
+                .replace(/\b(dan|&|,|tolong|saya|butuh|mau|ingin|pesan|order|beli|kirim|minta|mohon)\b/g, '')
+                .replace(/\s+/g, ' ')
                 .trim();
             
-            if (cleanedItemName && quantity > 0) {
+            // Skip jika item name terlalu pendek atau hanya angka
+            if (itemName && itemName.length >= 2 && !/^\d+$/.test(itemName) && quantity > 0) {
                 items.push({
-                    name: cleanedItemName,
+                    name: itemName,
+                    quantity: quantity
+                });
+            }
+        }
+    }
+
+    // Pola 3: Format dengan satuan (opsional)
+    // Contoh: "8 kg beras", "2 liter minyak"
+    if (items.length === 0) {
+        const pattern3 = /(\d+)\s*(kg|liter|pcs|buah|pack|bungkus|botol|kaleng)?\s+([a-z\s]+?)(?=\s+\d+|$|,|dan|&)/gi;
+        while ((match = pattern3.exec(lowerMessage)) !== null) {
+            const quantity = parseInt(match[1], 10);
+            const unit = match[2] || '';
+            let itemName = (unit ? unit + ' ' : '') + match[3].trim();
+            
+            itemName = itemName
+                .replace(/\b(dan|&|,|tolong|saya|butuh|mau|ingin|pesan|order|beli|kirim|minta|mohon)\b/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+            
+            if (itemName && itemName.length >= 2 && quantity > 0) {
+                items.push({
+                    name: itemName,
                     quantity: quantity
                 });
             }

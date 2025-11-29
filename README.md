@@ -118,13 +118,18 @@ npm start
 
 ## Format Pesan yang Didukung
 
-Aplikasi dapat mengenali berbagai format pesan:
+Aplikasi dapat mengenali pesanan **hanya dengan melihat angka** dalam pesan. Tidak perlu kata kunci seperti "pesan", "order", dll.
 
-- ✅ "mau pesan bawang merah 8 bawang putih 2"
-- ✅ "pesan: bawang merah 5, bawang putih 3"
-- ✅ "order: 10 bawang merah, 2 bawang putih"
-- ✅ "beli 5 bawang merah dan 3 bawang putih"
-- ✅ "bawang merah 8, bawang putih 2"
+**Format yang didukung:**
+
+- ✅ "bawang merah 8 bawang putih 2"
+- ✅ "8 bawang merah, 2 bawang putih"
+- ✅ "bawang merah 5 dan bawang putih 3"
+- ✅ "saya butuh 10 kg beras"
+- ✅ "tolong kirim 2 botol minyak"
+- ✅ "mau 5 bawang merah dan 3 bawang putih" (dengan atau tanpa kata kunci)
+
+**Catatan:** Asalkan ada **angka** dalam pesan, aplikasi akan otomatis mendeteksi sebagai pesanan dan mengekstrak item beserta jumlahnya.
 
 ## Struktur Data di Google Sheets
 
@@ -157,8 +162,9 @@ Setiap item akan ditulis dalam baris terpisah.
 - Pastikan Google Sheets API sudah diaktifkan
 
 ### Pesan tidak terdeteksi
-- Pastikan pesan mengandung kata kunci: "pesan", "order", "beli", "mau", dll
+- Pastikan pesan mengandung **angka** (tidak perlu kata kunci)
 - Format harus: `[jumlah] [nama item]` atau `[nama item] [jumlah]`
+- Contoh: "bawang merah 8" atau "8 bawang merah"
 
 ## Catatan Keamanan
 
