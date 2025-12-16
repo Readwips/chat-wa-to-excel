@@ -5,14 +5,13 @@
 📝 FILE .env
 ───────────────────────────────────────────────────────────────
 
-File .env sudah dibuat otomatis di folder proyek.
+1. Buat file .env dari template:
+   copy env.example .env
 
-Jika perlu edit, buka file: C:\CDIG\3.1\.env
-
-Isi file .env:
+2. Isi file .env (contoh):
 ───────────────────────────────────────────────────────────────
-GOOGLE_SHEETS_ID=1DfASlEzMlpCirmkPSMJFC76-NOaLzGivuM9upEBxXEQ
-GOOGLE_SHEETS_RANGE=A1:D1
+GOOGLE_SHEETS_ID=isi-dengan-sheet-id-anda
+GOOGLE_SHEETS_RANGE=Sheet1!A:F
 GOOGLE_CREDENTIALS_PATH=./credentials.json
 ───────────────────────────────────────────────────────────────
 
@@ -36,14 +35,11 @@ GOOGLE_CREDENTIALS_PATH=./credentials.json
 ⚠️  CATATAN PENTING:
 ───────────────────────────────────────────────────────────────
 
-File .env dan credentials.json TIDAK akan muncul di:
-- File Explorer (karena di-ignore oleh .gitignore)
-- VS Code file list (karena di-filter)
+File .env dan credentials.json di-ignore oleh git sehingga tidak akan ikut
+commit. Mereka mungkin tetap terlihat di File Explorer/VS Code; itu normal.
 
-Tapi file-file tersebut ADA dan BISA DIAKSES!
-
-Cara akses:
-- Buka langsung dengan: File > Open File > pilih .env
+Cara mengedit/cek:
+- Buka langsung: File > Open File > pilih .env
 - Atau gunakan terminal: notepad .env
 - Atau gunakan: code .env
 

@@ -59,9 +59,9 @@ Dari URL Google Sheet:
 ```
 https://docs.google.com/spreadsheets/d/SHEET_ID_HERE/edit
 ```
-Copy `SHEET_ID_HERE` sebagai Sheet ID Anda.
-
-**Sheet ID Anda:** `1DfASlEzMlpCirmkPSMJFC76-NOaLzGivuM9upEBxXEQ`
+Copy `SHEET_ID_HERE` sebagai Sheet ID Anda dan simpan di `.env`
+(`GOOGLE_SHEETS_ID`). Jangan membagikan ID milik spreadsheet produksi di repo
+publik.
 
 ### 3. Letakkan File JSON Credentials
 
@@ -77,24 +77,24 @@ Copy `SHEET_ID_HERE` sebagai Sheet ID Anda.
    ```
    C:\CDIG\3.1\
    ├── index.js
-   ├── credentials.json  ← File JSON di sini!
+   ├── credentials.json  ← File JSON di sini! (JANGAN di-commit)
    ├── package.json
    └── ...
    ```
 
 ### 4. Konfigurasi Environment Variables
 
-1. Buat file `.env` di folder proyek (copy dari `env.example.txt`):
+1. Buat file `.env` di folder proyek (copy dari `env.example`):
 ```bash
-copy env.example.txt .env
+copy env.example .env
 ```
 
-2. Edit file `.env` dan isi dengan Sheet ID Anda:
+2. Edit file `.env` dan isi dengan Sheet ID Anda (jangan commit file ini):
 
 ```env
 # Google Sheets Configuration
-GOOGLE_SHEETS_ID=1DfASlEzMlpCirmkPSMJFC76-NOaLzGivuM9upEBxXEQ
-GOOGLE_SHEETS_RANGE=A1:D1
+GOOGLE_SHEETS_ID=your-google-sheet-id
+GOOGLE_SHEETS_RANGE=Sheet1!A:F
 
 # Opsi 1: Gunakan file JSON (LEBIH MUDAH - rekomendasi)
 GOOGLE_CREDENTIALS_PATH=./credentials.json
@@ -118,50 +118,25 @@ npm start
 
 ## Format Pesan yang Didukung
 
-Aplikasi dapat mengenali pesanan **hanya dengan melihat angka** dalam pesan. Tidak perlu kata kunci seperti "pesan", "order", dll.
+Aplikasi dapat mengenali berbagai format pesan:
 
-**Format yang didukung:**
-
-- ✅ "bawang merah 8 bawang putih 2"
-- ✅ "8 bawang merah, 2 bawang putih"
-- ✅ "bawang merah 5 dan bawang putih 3"
-- ✅ "saya butuh 10 kg beras"
-- ✅ "tolong kirim 2 botol minyak"
-- ✅ "mau 5 bawang merah dan 3 bawang putih" (dengan atau tanpa kata kunci)
-
-**Catatan:** Asalkan ada **angka** dalam pesan, aplikasi akan otomatis mendeteksi sebagai pesanan dan mengekstrak item beserta jumlahnya.
+- ✅ "mau pesan bawang merah 8 bawang putih 2"
+- ✅ "pesan: bawang merah 5, bawang putih 3"
+- ✅ "order: 10 bawang merah, 2 bawang putih"
+- ✅ "beli 5 bawang merah dan 3 bawang putih"
+- ✅ "bawang merah 8, bawang putih 2"
 
 ## Struktur Data di Google Sheets
 
-Setiap pesanan akan membuat **tabel terpisah** dengan format berikut:
+Data akan disimpan dengan kolom berikut:
+- **Waktu**: Timestamp pesan
+- **Pengirim**: Nama kontak WhatsApp
+- **Nomor HP**: Nomor telepon pengirim
+- **Pesan Asli**: Isi pesan lengkap
+- **Item**: Nama item yang dipesan
+- **Jumlah**: Jumlah item
 
-### Format Tabel per Pesanan:
-
-```
-Waktu      | 29/11/2025, 09.54.41
-Pengirim   | Setyo Agung
-No HP      | 6283848222144
-─────────────────────────────────
-PESANAN (header merged)
-─────────────────────────────────
-*10 tomat
-*20 rica
-(baris kosong)
-(baris kosong)
-(baris kosong)
-─────────────────────────────────
-Total      | 30
-```
-
-**Format Item:**
-- Setiap item ditulis dengan format: `*[jumlah] [nama item]`
-- Contoh: `*10 tomat`, `*20 rica`, `*5 bawang merah`
-
-**Catatan:**
-- Setiap pesanan membuat tabel baru dengan spacing 2 baris
-- Minimal 5 baris untuk item (jika kurang, baris kosong ditambahkan)
-- Total dihitung otomatis dari jumlah semua item
-- Format menggunakan 2 kolom (A dan B)
+Setiap item akan ditulis dalam baris terpisah.
 
 ## Troubleshooting
 
@@ -182,15 +157,14 @@ Total      | 30
 - Pastikan Google Sheets API sudah diaktifkan
 
 ### Pesan tidak terdeteksi
-- Pastikan pesan mengandung **angka** (tidak perlu kata kunci)
+- Pastikan pesan mengandung kata kunci: "pesan", "order", "beli", "mau", dll
 - Format harus: `[jumlah] [nama item]` atau `[nama item] [jumlah]`
-- Contoh: "bawang merah 8" atau "8 bawang merah"
 
 ## Catatan Keamanan
 
-- ⚠️ Jangan commit file `.env` ke repository
-- ⚠️ Simpan file Service Account JSON dengan aman
-- ⚠️ Jangan share credentials dengan siapapun
+- ⚠️ Jangan commit file `.env` atau `credentials.json` (sudah di-ignore di `.gitignore`)
+- ⚠️ Simpan file Service Account JSON dengan aman di mesin lokal atau secret manager
+- ⚠️ Jangan share credentials atau Sheet ID produksi di repository publik
 
 ## Lisensi
 

@@ -1,29 +1,23 @@
 ⚠️  PERINGATAN KEAMANAN PENTING!
 ═══════════════════════════════════════════════════════════════
 
-File .env dan credentials.json sekarang TIDAK di-ignore oleh .gitignore
-sehingga bisa terlihat di VS Code/File Explorer.
+File .env dan credentials.json sudah di-ignore oleh .gitignore agar tidak ikut
+ter-publish ke repository publik.
 
 ⚠️  HATI-HATI:
 ───────────────────────────────────────────────────────────────
 
-1. JANGAN commit file .env ke Git repository!
-2. JANGAN commit file credentials.json ke Git repository!
-3. JANGAN share file-file tersebut dengan siapapun!
-4. File-file ini mengandung informasi sensitif (API keys, credentials)
+1. Jangan pernah upload atau share isi .env maupun credentials.json.
+2. Simpan file-file tersebut hanya di komputer lokal atau secret manager.
+3. Jika perlu membagikan konfigurasi, gunakan `env.example` sebagai referensi.
 
 ✅ CARA AMAN:
 ───────────────────────────────────────────────────────────────
 
-Sebelum commit ke Git, pastikan:
-- File .env TIDAK ada di staging area
-- File credentials.json TIDAK ada di staging area
-
-Cek dengan: git status
-
-Jika file tersebut muncul, jangan commit!
-
-Atau gunakan: git restore --staged .env credentials.json
+- Pastikan .env dan credentials.json tidak pernah ditambahkan ke git staging.
+- Gunakan `git status` sebelum commit.
+- Jika file sensitif terlanjur di-stage, jalankan:
+  git restore --staged .env credentials.json
 
 ═══════════════════════════════════════════════════════════════
 

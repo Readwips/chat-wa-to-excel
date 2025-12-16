@@ -36,11 +36,11 @@ Letakkan file JSON dari Google Cloud Console di folder ini:
 5. Share Google Sheet dengan email dari file JSON
    - Buka file credentials.json
    - Copy email dari field "client_email"
-   - Buka Google Sheet: https://docs.google.com/spreadsheets/d/1DfASlEzMlpCirmkPSMJFC76-NOaLzGivuM9upEBxXEQ
+   - Buka Google Sheet Anda
    - Klik "Share" → paste email → berikan akses "Editor"
 
-6. Buat file .env (copy dari env.example.txt) dan isi:
-   GOOGLE_SHEETS_ID=1DfASlEzMlpCirmkPSMJFC76-NOaLzGivuM9upEBxXEQ
+6. Buat file .env (copy dari env.example) dan isi:
+   GOOGLE_SHEETS_ID=isi-dengan-sheet-id-anda
 
 7. Jalankan: npm start
 

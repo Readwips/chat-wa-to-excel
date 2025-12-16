@@ -1,18 +1,20 @@
 # Dependencies
 node_modules/
 
-# Environment variables
-# .env  # Di-comment agar file .env bisa terlihat (HATI-HATI: jangan commit ke Git!)
+# Environment variables (never commit)
+.env
+.env.local
+.env.*local
 
-# WhatsApp session data
+# WhatsApp session data & caches
 sessions/
-# QR Code HTML file (temporary)
-whatsapp-qr.html
+.wwebjs_auth/
+.wwebjs_cache/
+node_modules/.cache/puppeteer/
 
 # Logs
 *.log
 npm-debug.log*
-logs/
 
 # OS files
 .DS_Store
@@ -25,9 +27,9 @@ Thumbs.db
 *.swp
 *.swo
 
-# Service account JSON (jangan commit!)
+# Service account JSON (keep packages only)
 *.json
 !package.json
 !package-lock.json
-!credentials.json
+credentials.json
 
